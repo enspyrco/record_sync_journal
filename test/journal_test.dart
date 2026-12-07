@@ -28,6 +28,12 @@ void main() {
     ]);
     final v = (await viewOf(j, aId))!;
     expect(v, isA<DrawnRecord>());
+    expect(
+        v.units[body]!.shown,
+        {
+          CanonicalObject.ofFields({textField: 'x'})
+        },
+        reason: 'an app compares what it would write with what is shown');
     expect(v.units[body]!.liveIds, {w});
     expect(v.id, aId);
   });

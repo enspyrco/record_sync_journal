@@ -173,9 +173,7 @@ final class UnitWriteDraft {
   /// nests at most 62 deep; deeper is refused here, where the author asked for
   /// it, rather than by the door at write time.
   static CanonicalObject _unitFields(Map<FieldName, Object?> fields) {
-    final value = CanonicalObject.of({
-      for (final MapEntry(:key, :value) in fields.entries) key.value: value
-    });
+    final value = CanonicalObject.ofFields(fields);
     if (!nestsWithin(value.text.codeUnits, maxNestingDepth - 1)) {
       throw ArgumentError.value(fields, 'fields',
           'nests deeper than a write allows (${maxNestingDepth - 2} levels)');

@@ -267,6 +267,13 @@ final class CanonicalObject {
       parse(fields) ??
       (throw ArgumentError.value(fields, 'fields', 'outside canonical JSON'));
 
+  /// A unit's field set, as a draft holds it; throws as [CanonicalObject.of]
+  /// does.
+  factory CanonicalObject.ofFields(Map<FieldName, Object?> fields) =>
+      CanonicalObject.of({
+        for (final MapEntry(:key, :value) in fields.entries) key.value: value
+      });
+
   /// [fields] in canonical form, or null when outside canonical JSON.
   static CanonicalObject? parse(Map<String, Object?> fields) {
     final text = canonicalJsonOrNull(fields);
