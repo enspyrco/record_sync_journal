@@ -124,7 +124,7 @@ final class UnitWriteDraft {
   factory UnitWriteDraft.content({
     required Identity identity,
     required UnitName unit,
-    required Map<String, Object?> fields,
+    required Map<FieldName, Object?> fields,
     required Set<WriteId> observedLive,
   }) {
     if (unit.isTomb) {
@@ -159,7 +159,7 @@ final class UnitWriteDraft {
   factory UnitWriteDraft.deterministicBirth({
     required Identity identity,
     required UnitName unit,
-    required Map<String, Object?> fields,
+    required Map<FieldName, Object?> fields,
   }) {
     if (unit.isTomb) {
       throw ArgumentError.value(unit, 'unit', 'a birth is a content write');
@@ -172,8 +172,10 @@ final class UnitWriteDraft {
   /// `fields` object take two of [maxNestingDepth]'s levels, so a field value
   /// nests at most 62 deep; deeper is refused here, where the author asked for
   /// it, rather than by the door at write time.
-  static CanonicalObject _unitFields(Map<String, Object?> fields) {
-    final value = CanonicalObject.of(fields);
+  static CanonicalObject _unitFields(Map<FieldName, Object?> fields) {
+    final value = CanonicalObject.of({
+      for (final MapEntry(:key, :value) in fields.entries) key.value: value
+    });
     if (!nestsWithin(value.text.codeUnits, maxNestingDepth - 1)) {
       throw ArgumentError.value(fields, 'fields',
           'nests deeper than a write allows (${maxNestingDepth - 2} levels)');

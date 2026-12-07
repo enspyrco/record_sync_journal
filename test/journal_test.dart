@@ -24,7 +24,7 @@ void main() {
     final j = _journal(InMemoryJournalStore());
     final [w] = await j.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final v = (await viewOf(j, aId))!;
     expect(v, isA<DrawnRecord>());
@@ -36,14 +36,14 @@ void main() {
     final j = _journal(InMemoryJournalStore());
     await j.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final observed = (await viewOf(j, aId))!.units[body]!.liveIds;
     final [w2] = await j.write([
       UnitWriteDraft.content(
           identity: a,
           unit: body,
-          fields: {'text': 'y'},
+          fields: {textField: 'y'},
           observedLive: observed),
     ]);
     expect((await viewOf(j, aId))!.units[body]!.liveIds, {w2});
@@ -53,7 +53,7 @@ void main() {
     final store = InMemoryJournalStore();
     final j = _journal(store);
     final good = UnitWriteDraft.content(
-        identity: a, unit: body, fields: {'text': 'x'}, observedLive: {});
+        identity: a, unit: body, fields: {textField: 'x'}, observedLive: {});
     final unknown = UnitWriteDraft.content(
         identity: Identity.of(FamilyName.of('nope'), {'nonce': 'n'}),
         unit: body,
@@ -67,7 +67,7 @@ void main() {
   test('one call may not write one (record, unit) twice', () async {
     final j = _journal(InMemoryJournalStore());
     UnitWriteDraft d(String t) => UnitWriteDraft.content(
-        identity: a, unit: body, fields: {'text': t}, observedLive: {});
+        identity: a, unit: body, fields: {textField: t}, observedLive: {});
     await expectLater(j.write([d('x'), d('y')]), throwsArgumentError);
     expect(await j.readAll(), isEmpty);
   });
@@ -78,11 +78,14 @@ void main() {
     await expectLater(
         j.write([
           UnitWriteDraft.content(
-              identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+              identity: a,
+              unit: body,
+              fields: {textField: 'x'},
+              observedLive: {}),
           UnitWriteDraft.content(
               identity: a,
               unit: title,
-              fields: {'title': 't'},
+              fields: {titleField: 't'},
               observedLive: {}),
         ]),
         throwsStateError);
@@ -95,7 +98,7 @@ void main() {
     final bob = _journal(InMemoryJournalStore(), seed: 2);
     await alice.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final [sent] = await alice.unsent();
     expect(await bob.absorb(sent.bytes), isA<Appended>());
@@ -109,7 +112,7 @@ void main() {
     final alice = _journal(InMemoryJournalStore(), seed: 1);
     await alice.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final [archived] = await alice.unsent();
 
@@ -132,7 +135,7 @@ void main() {
     final alice = _journal(InMemoryJournalStore(), seed: 1);
     await alice.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final [sent] = await alice.unsent();
     final bob = _journal(InMemoryJournalStore(), seed: 2);
@@ -162,7 +165,7 @@ void main() {
     final alice = _journal(InMemoryJournalStore(), seed: 1);
     await alice.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final [sent] = await alice.unsent();
     final bob = _journal(InMemoryJournalStore(), seed: 2);
@@ -224,7 +227,7 @@ void main() {
         _ => UnitWriteDraft.content(
             identity: id,
             unit: body,
-            fields: {'text': 'v${rng.nextInt(3)}'},
+            fields: {textField: 'v${rng.nextInt(3)}'},
             observedLive: v?.units[body]?.liveIds ?? {}),
       };
       await d.write([draft]);
@@ -256,11 +259,11 @@ void main() {
     final other = _journal(InMemoryJournalStore(), seed: 9);
     await j.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     await other.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'y'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'y'}, observedLive: {}),
     ]);
     await j.absorb((await other.unsent()).single.bytes);
     final before = await _snapshot(j);
@@ -272,7 +275,7 @@ void main() {
   test('unsent and markAcked', () async {
     final j = _journal(InMemoryJournalStore());
     UnitWriteDraft d(Identity id) => UnitWriteDraft.content(
-        identity: id, unit: body, fields: {'text': 'x'}, observedLive: {});
+        identity: id, unit: body, fields: {textField: 'x'}, observedLive: {});
     await j.write([d(note('1'))]);
     await j.write([d(note('2')), d(note('3'))]);
     final unsent = await j.unsent();
@@ -288,7 +291,10 @@ void main() {
   test('a read overlapping a write never loses the write', () async {
     final j = _journal(InMemoryJournalStore());
     UnitWriteDraft d(String n) => UnitWriteDraft.content(
-        identity: note(n), unit: body, fields: {'text': n}, observedLive: {});
+        identity: note(n),
+        unit: body,
+        fields: {textField: n},
+        observedLive: {});
     for (var i = 0; i < 20; i++) {
       await j.write([d('seed$i')]);
     }
@@ -310,11 +316,17 @@ void main() {
       final other = _journal(InMemoryJournalStore(), seed: 9);
       await j.write([
         UnitWriteDraft.content(
-            identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+            identity: a,
+            unit: body,
+            fields: {textField: 'x'},
+            observedLive: {}),
       ]);
       await other.write([
         UnitWriteDraft.content(
-            identity: a, unit: title, fields: {'title': 't'}, observedLive: {}),
+            identity: a,
+            unit: title,
+            fields: {titleField: 't'},
+            observedLive: {}),
       ]);
       final frame = (await other.unsent()).single.bytes;
       expect(await j.absorb(frame), isA<Appended>());
@@ -338,7 +350,7 @@ void main() {
     final j = _journal(store);
     await j.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     await j.absorb((await j.unsent()).single.bytes);
     await j.read(aId);

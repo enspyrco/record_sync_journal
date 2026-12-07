@@ -19,7 +19,7 @@ final class Minter {
     };
   }
 
-  UnitWrite edit(Identity id, UnitName unit, Map<String, Object?> fields,
+  UnitWrite edit(Identity id, UnitName unit, Map<FieldName, Object?> fields,
           [Set<UnitWrite> saw = const {}]) =>
       admit(UnitWriteDraft.content(
           identity: id,

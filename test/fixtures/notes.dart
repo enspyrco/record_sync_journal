@@ -5,9 +5,14 @@ Set<FieldName> fieldNames(List<String> names) =>
 
 /// A minimal app: one record type with a body unit and a title unit.
 final noteSchema = RecordSchema(type: RecordType.of('note'), units: {
-  body: fieldNames(['text', 'n', 'tags']),
-  title: fieldNames(['title']),
+  body: {textField, nField, tagsField},
+  title: {titleField},
 });
+
+final textField = FieldName.of('text');
+final nField = FieldName.of('n');
+final tagsField = FieldName.of('tags');
+final titleField = FieldName.of('title');
 
 final noteFamily = HashedIdentityFamily(
     name: FamilyName.of('note'),
