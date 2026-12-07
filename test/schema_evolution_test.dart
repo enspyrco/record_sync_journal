@@ -62,11 +62,14 @@ void main() {
     final newer = _newer(store);
     final [b] = await older.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'text': 'x'}, observedLive: {}),
+          identity: a, unit: body, fields: {textField: 'x'}, observedLive: {}),
     ]);
     final [c] = await newer.write([
       UnitWriteDraft.content(
-          identity: a, unit: _color, fields: {'hex': '#f00'}, observedLive: {}),
+          identity: a,
+          unit: _color,
+          fields: {FieldName.of('hex'): '#f00'},
+          observedLive: {}),
     ]);
     return (older, newer, b, c);
   }
@@ -91,7 +94,10 @@ void main() {
     final s = _sticker('s1');
     await _newer(store).write([
       UnitWriteDraft.content(
-          identity: s, unit: body, fields: {'emoji': '*'}, observedLive: {}),
+          identity: s,
+          unit: body,
+          fields: {FieldName.of('emoji'): '*'},
+          observedLive: {}),
     ]);
     final sId = Door([_stickerFamily]).resolve(s)!.id;
     final older = _older(store);
@@ -123,13 +129,19 @@ void main() {
         store: store, families: [_freezeBreakingNoteFamily], random: Random(3));
     await breaking.write([
       UnitWriteDraft.content(
-          identity: a, unit: body, fields: {'font': 'serif'}, observedLive: {}),
+          identity: a,
+          unit: body,
+          fields: {FieldName.of('font'): 'serif'},
+          observedLive: {}),
     ]);
     final older = _older(store);
     final other = note('b');
     await older.write([
       UnitWriteDraft.content(
-          identity: other, unit: body, fields: {'text': 'y'}, observedLive: {}),
+          identity: other,
+          unit: body,
+          fields: {textField: 'y'},
+          observedLive: {}),
     ]);
 
     expect(await older.read(aId), isA<UnreadableRecord>());
@@ -152,7 +164,7 @@ void main() {
     final bId = noteDoor.resolve(b)!.id;
     await older.write([
       UnitWriteDraft.content(
-          identity: b, unit: body, fields: {'text': 'b'}, observedLive: {}),
+          identity: b, unit: body, fields: {textField: 'b'}, observedLive: {}),
     ]);
     final [misfiled] = await older.unsent();
     await store.transaction((txn) =>
@@ -177,7 +189,10 @@ void main() {
     final b = note('b');
     await newer.write([
       UnitWriteDraft.content(
-          identity: b, unit: _color, fields: {'hex': '#00f'}, observedLive: {}),
+          identity: b,
+          unit: _color,
+          fields: {FieldName.of('hex'): '#00f'},
+          observedLive: {}),
     ]);
     final [misfiled] = await newer.unsent();
     final store = InMemoryJournalStore();
@@ -235,7 +250,7 @@ void main() {
         UnitWriteDraft.content(
             identity: note(hex),
             unit: _color,
-            fields: {'hex': hex},
+            fields: {FieldName.of('hex'): hex},
             observedLive: {}),
       ]));
     }
@@ -248,7 +263,10 @@ void main() {
     final newer = _newer(InMemoryJournalStore());
     await newer.write([
       UnitWriteDraft.content(
-          identity: a, unit: _color, fields: {'hex': '#0f0'}, observedLive: {}),
+          identity: a,
+          unit: _color,
+          fields: {FieldName.of('hex'): '#0f0'},
+          observedLive: {}),
     ]);
     final older = _older(store);
     expect(

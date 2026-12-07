@@ -17,6 +17,13 @@ final _door = Door(engramFamilies);
 RecordId _id(Identity i) => _door.resolve(i)!.id;
 UnitName _u(String n) => UnitName.of(n);
 
+/// An app's JSON field map as a draft's fields, the way engram would convert
+/// its models.
+Map<FieldName, Object?> _fields(Map<String, Object?> json) => {
+      for (final MapEntry(:key, :value) in json.entries)
+        FieldName.of(key): value
+    };
+
 void main() {
   test('every type takes a write and reads back', () async {
     final j = _device(1);
@@ -77,7 +84,10 @@ void main() {
     await j.write([
       for (final MapEntry(key: id, value: (unit, fields)) in writes.entries)
         UnitWriteDraft.content(
-            identity: id, unit: _u(unit), fields: fields, observedLive: {}),
+            identity: id,
+            unit: _u(unit),
+            fields: _fields(fields),
+            observedLive: {}),
     ]);
     final views = await viewsOf(j);
     expect({for (final v in views) v.schema.type.value},
@@ -207,7 +217,10 @@ void main() {
     };
     await j.write([
       UnitWriteDraft.content(
-          identity: rv, unit: _u('event'), fields: fields, observedLive: {}),
+          identity: rv,
+          unit: _u('event'),
+          fields: _fields(fields),
+          observedLive: {}),
     ]);
     final seen = (await viewOf(j, _id(rv)))!.units[_u('event')]!.liveIds;
     await expectLater(
@@ -215,7 +228,7 @@ void main() {
           UnitWriteDraft.content(
               identity: rv,
               unit: _u('event'),
-              fields: {...fields, 'rating': 1},
+              fields: _fields({...fields, 'rating': 1}),
               observedLive: seen),
         ]),
         throwsArgumentError);
@@ -234,11 +247,11 @@ void main() {
     final bob = _device(2);
     final [a] = await alice.write([
       UnitWriteDraft.deterministicBirth(
-          identity: again, unit: _u('event'), fields: event),
+          identity: again, unit: _u('event'), fields: _fields(event)),
     ]);
     final [b] = await bob.write([
       UnitWriteDraft.deterministicBirth(
-          identity: again, unit: _u('event'), fields: event),
+          identity: again, unit: _u('event'), fields: _fields(event)),
     ]);
     expect(a, b);
     await alice.absorb((await bob.unsent()).single.bytes);
@@ -252,12 +265,12 @@ void main() {
           UnitWriteDraft.deterministicBirth(
               identity: Identity.of(FamilyName.of('review'), {'nonce': 'rv1'}),
               unit: _u('event'),
-              fields: {
+              fields: _fields({
                 'quizItemId': 'q1',
                 'rating': 3,
                 'reviewedAt': 0,
                 'desiredRetention': 9000,
-              }),
+              })),
         ]),
         throwsArgumentError);
   });
@@ -271,14 +284,14 @@ void main() {
       UnitWriteDraft.content(
           identity: q,
           unit: _u('predicted'),
-          fields: {'predictedDifficulty': 420},
+          fields: {FieldName.of('predictedDifficulty'): 420},
           observedLive: {}),
     ]);
     await bob.write([
       UnitWriteDraft.content(
           identity: q,
           unit: _u('predicted'),
-          fields: {'predictedDifficulty': 610},
+          fields: {FieldName.of('predictedDifficulty'): 610},
           observedLive: {}),
     ]);
     await alice.absorb((await bob.unsent()).single.bytes);
@@ -299,7 +312,7 @@ void main() {
     UnitWrite w(int d, int seed) => switch (m.admit(UnitWriteDraft.content(
             identity: q,
             unit: _u('predicted'),
-            fields: {'predictedDifficulty': d},
+            fields: {FieldName.of('predictedDifficulty'): d},
             observedLive: {}).encode(Salt.random(Random(seed))))) {
           Admitted(:final write) => write,
           Refused(:final reason) => throw StateError('$reason'),
@@ -314,7 +327,7 @@ void main() {
         () => UnitWriteDraft.content(
             identity: Identity.of(FamilyName.of('review'), {'nonce': 'rv1'}),
             unit: _u('event'),
-            fields: {'desiredRetention': 0.9},
+            fields: {FieldName.of('desiredRetention'): 0.9},
             observedLive: {}),
         throwsArgumentError);
   });
