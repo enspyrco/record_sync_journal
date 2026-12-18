@@ -32,7 +32,7 @@ record type so codraw and engram share one implementation.
 |---|---|
 | `canonicalJson` | One text per value: sorted keys, integers with `|n| ≤ 2^53 − 1`, strings, booleans, null, lists, maps. No doubles. |
 | `Door.admit(bytes)` | Hash, strict UTF-8, JSON, canonical re-encode test, exact schema. Same verdict on the VM, dart2js and dart2wasm (C11). |
-| `UnitWriteDraft` | The four writes an author can ask for: `content`, `delete`, `restore`, `deterministicBirth`. |
+| `UnitWriteDraft` | The four writes an author can ask for: `content`, `delete`, `restore`, `deterministicBirth`. Field keys are `FieldName`s, so an empty or reserved key is refused where the name is made, not when the write is admitted. |
 | `UnitState`, `RecordView` | The set function, and `DrawnRecord` / `HiddenRecord` / `GhostRecord`. Pure functions of a set of writes. |
 | `RecordJournal` | `write`, `absorb`, `relay`, `read`, `readAll`, `recompute`, `unsent`, `markAcked`. |
 | `JournalStore` | The storage seam, and the only lock. `InMemoryJournalStore` ships here; apps write their own over sembast, drift, … When tabs or isolates share a store, its `transaction` takes the lock that spans them, outside the database transaction: `transaction(fn) => withLock(() => db.transaction(fn))`. |
@@ -53,7 +53,7 @@ final seen = switch (await journal.read(id)) {
 if (seen == null) return;
 await journal.write([
   UnitWriteDraft.content(
-      identity: note, unit: body, fields: {'text': 'hi'}, observedLive: seen),
+      identity: note, unit: body, fields: {textField: 'hi'}, observedLive: seen),
 ]);
 
 // Transport is the caller's: send unsent() bytes, absorb() what arrives.

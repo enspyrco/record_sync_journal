@@ -16,7 +16,7 @@ void main() {
 
   group('the value of a unit (§1.2)', () {
     test('one write is the value', () {
-      final w = m.edit(a, body, {'text': 'x'});
+      final w = m.edit(a, body, {textField: 'x'});
       final s = unit([w], body);
       expect(s.live, {w});
       expect(s.shown.single.text, '{"text":"x"}');
@@ -24,15 +24,15 @@ void main() {
     });
 
     test('C8: a causal pair resolves exactly', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'y'}, {w1});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'y'}, {w1});
       expect(unit([w1, w2], body).live, {w2});
     });
 
     test('C5, C8: a concurrent pair with distinct values shows both', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'y'}, {w1});
-      final w3 = m.edit(a, body, {'text': 'z'}, {w1});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'y'}, {w1});
+      final w3 = m.edit(a, body, {textField: 'z'}, {w1});
       final s = unit([w1, w2, w3], body);
       expect(s.live, {w2, w3});
       expect(s.contested, isTrue);
@@ -42,50 +42,50 @@ void main() {
     });
 
     test('equal values do not compete', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'same'}, {w1});
-      final w3 = m.edit(a, body, {'text': 'same'}, {w1});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'same'}, {w1});
+      final w3 = m.edit(a, body, {textField: 'same'}, {w1});
       final s = unit([w1, w2, w3], body);
       expect(s.live, {w2, w3}, reason: 'different salts: two writes');
       expect(s.contested, isFalse);
     });
 
     test('C3: one write naming the live set settles a race', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'y'});
-      final settle = m.edit(a, body, {'text': 'y'}, {w1, w2});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'y'});
+      final settle = m.edit(a, body, {textField: 'y'}, {w1, w2});
       final s = unit([w1, w2, settle], body);
       expect(s.live, {settle});
       expect(s.contested, isFalse);
     });
 
     test('C4: a kill naming an absent write lands when it arrives', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'y'}, {w1});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'y'}, {w1});
       expect(unit([w2], body).live, {w2});
       expect(unit([w2, w1], body).live, {w2});
     });
 
     test('kills act only within their own (record, unit)', () {
-      final b1 = m.edit(a, body, {'text': 'x'});
+      final b1 = m.edit(a, body, {textField: 'x'});
       // A title write that names the body write kills nothing in body.
       final t = m.admit(UnitWriteDraft.content(
           identity: a,
           unit: title,
-          fields: {'title': 't'},
+          fields: {titleField: 't'},
           observedLive: {b1.id}));
       expect(unit([b1, t], body).live, {b1});
     });
 
     test('a unit is taken whole: an omitted field is a different value', () {
-      final w1 = m.edit(a, body, {'text': 'x', 'n': 1});
-      final w2 = m.edit(a, body, {'text': 'x'});
+      final w1 = m.edit(a, body, {textField: 'x', nField: 1});
+      final w2 = m.edit(a, body, {textField: 'x'});
       expect(unit([w1, w2], body).contested, isTrue);
     });
 
     test('C12: salt makes equal drafts distinct writes', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'x'});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'x'});
       expect(w1.id, isNot(w2.id));
     });
 
@@ -93,19 +93,19 @@ void main() {
       final id = Identity.of(FamilyName.of('derivedNote'), {'cause': 'c'});
       UnitWrite birth(int seed) =>
           Minter(seed).admit(UnitWriteDraft.deterministicBirth(
-              identity: id, unit: body, fields: {'text': 'again'}));
+              identity: id, unit: body, fields: {textField: 'again'}));
       expect(birth(1).bytes, birth(2).bytes);
       expect(birth(1).id, birth(2).id);
     });
 
     test('a draft keeps what its author saw, whatever happens to the set', () {
-      final w1 = m.edit(a, body, {'text': 'x'});
-      final w2 = m.edit(a, body, {'text': 'y'});
+      final w1 = m.edit(a, body, {textField: 'x'});
+      final w2 = m.edit(a, body, {textField: 'y'});
       final observed = {w1.id};
       final draft = UnitWriteDraft.content(
           identity: a,
           unit: body,
-          fields: {'text': 'z'},
+          fields: {textField: 'z'},
           observedLive: observed);
       observed.add(w2.id);
       final written = m.admit(draft);
@@ -131,7 +131,7 @@ void main() {
               UnitWriteDraft.content(
                   identity: id,
                   unit: body,
-                  fields: {'text': t},
+                  fields: {textField: t},
                   observedLive: {}),
               door: door),
       ];
@@ -146,7 +146,7 @@ void main() {
       expect(canonicalJsonOrNull(nest(maxNestingDepth)), isNotNull);
       expect(canonicalJsonOrNull(nest(maxNestingDepth + 1)), isNull);
       // The write object and its fields object take two levels of the frame.
-      final deepest = m.edit(a, body, {'n': nest(maxNestingDepth - 2)});
+      final deepest = m.edit(a, body, {nField: nest(maxNestingDepth - 2)});
       expect(noteDoor.admit(deepest.bytes), isA<Admitted>());
       // The constructor alone, so a refusal at encode or at the door can't
       // stand in for it.
@@ -154,22 +154,22 @@ void main() {
           () => UnitWriteDraft.content(
               identity: a,
               unit: body,
-              fields: {'n': nest(maxNestingDepth - 1)},
+              fields: {nField: nest(maxNestingDepth - 1)},
               observedLive: {}),
           throwsArgumentError,
           reason: 'refused when drafted, not at write time');
     });
 
     test('a double cannot be drafted', () {
-      expect(() => m.edit(a, body, {'n': 0.5}), throwsArgumentError);
+      expect(() => m.edit(a, body, {nField: 0.5}), throwsArgumentError);
     });
   });
 
   group('delete versus edit, D1 (§3.6.5, C14)', () {
     late UnitWrite b1, t1;
     setUp(() {
-      b1 = m.edit(a, body, {'text': 'x'});
-      t1 = m.edit(a, title, {'title': 't'});
+      b1 = m.edit(a, body, {textField: 'x'});
+      t1 = m.edit(a, title, {titleField: 't'});
     });
 
     test('no _tomb write: drawn', () {
@@ -183,7 +183,7 @@ void main() {
 
     test('a concurrent edit the delete never saw makes a listed ghost', () {
       final d = m.delete(a, content: {b1, t1});
-      final moved = m.edit(a, body, {'text': 'moved'}, {b1});
+      final moved = m.edit(a, body, {textField: 'moved'}, {b1});
       final v = view([b1, t1, d, moved]);
       expect(v, isA<GhostRecord>());
       v as GhostRecord;
@@ -208,7 +208,7 @@ void main() {
     test('restore brings back every live content write, the unseen included',
         () {
       final d = m.delete(a, content: {b1, t1});
-      final moved = m.edit(a, body, {'text': 'moved'}, {b1});
+      final moved = m.edit(a, body, {textField: 'moved'}, {b1});
       final r = m.restore(a, tomb: {d});
       final v = view([b1, t1, d, moved, r]);
       expect(v, isA<DrawnRecord>());
@@ -218,7 +218,7 @@ void main() {
 
     test('a fresh delete over the ghost hides it', () {
       final d = m.delete(a, content: {b1, t1});
-      final moved = m.edit(a, body, {'text': 'moved'}, {b1});
+      final moved = m.edit(a, body, {textField: 'moved'}, {b1});
       final ghost = view([b1, t1, d, moved]);
       final d2 = m.admit(UnitWriteDraft.delete(
           identity: a,
@@ -317,8 +317,10 @@ List<UnitWrite> _history(Minter m, Random rng) {
   final n = 2 + rng.nextInt(14);
   for (var i = 0; i < n; i++) {
     final w = switch (rng.nextInt(5)) {
-      0 || 1 => m.edit(id, body, {'text': 'v${rng.nextInt(3)}'}, someOf(body)),
-      2 => m.edit(id, title, {'title': 't${rng.nextInt(2)}'}, someOf(title)),
+      0 ||
+      1 =>
+        m.edit(id, body, {textField: 'v${rng.nextInt(3)}'}, someOf(body)),
+      2 => m.edit(id, title, {titleField: 't${rng.nextInt(2)}'}, someOf(title)),
       3 => m.delete(id,
           tomb: someOf(UnitName.tomb),
           content: {...someOf(body), ...someOf(title)}),
@@ -327,6 +329,6 @@ List<UnitWrite> _history(Minter m, Random rng) {
     authored.add(w);
     if (rng.nextInt(6) > 0) all.add(w);
   }
-  if (all.isEmpty) all.add(m.edit(id, body, {'text': 'only'}));
+  if (all.isEmpty) all.add(m.edit(id, body, {textField: 'only'}));
   return all;
 }
